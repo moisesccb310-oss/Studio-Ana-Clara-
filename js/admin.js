@@ -7,6 +7,8 @@
   const Store = window.StudioStore;
   const adminState = {
     unlocked: false,
+    pin: '',
+    cloudOnline: false,
     activeTab: 'dashboard',
     bookingFilter: 'todos'
   };
@@ -52,6 +54,34 @@
     els.newPinInput = document.getElementById('newPinInput');
     els.exportJsonBtn = document.getElementById('exportJsonBtn');
     els.resetDataBtn = document.getElementById('resetDataBtn');
+    els.cloudStatusBadge = document.getElementById('cloudStatusBadge');
+  }
+
+  function setCloudBadge(online) {
+    adminState.cloudOnline = online;
+    if (!els.cloudStatusBadge) return;
+    els.cloudStatusBadge.textContent = online
+      ? '☁️ Supabase Conectado'
+      : '💾 Modo Local (offline)';
+  }
+
+  async function syncAdminFromCloud() {
+    if (!window.StudioCloud || !window.StudioCloud.enabled || !adminState.pin) {
+      setCloudBadge(false);
+      return;
+    }
+    try {
+      const data = await window.StudioCloud.fetchCeoDashboard(adminState.pin);
+      if (data) {
+        if (data.services && data.services.length) Store.saveServices(data.services);
+        if (data.bookings) Store.saveBookings(data.bookings);
+        if (data.coupons) Store.saveCoupons(data.coupons);
+        setCloudBadge(true);
+        renderAllAdmin();
+      }
+    } catch {
+      setCloudBadge(false);
+    }
   }
 
   function openAdmin() {
@@ -61,6 +91,7 @@
       els.lockScreen.hidden = true;
       els.workspace.hidden = false;
       renderAllAdmin();
+      syncAdminFromCloud();
     } else {
       els.lockScreen.hidden = false;
       els.workspace.hidden = true;
@@ -254,14 +285,34 @@
       if (e.target === els.modal) closeAdmin();
     });
 
-    els.pinForm.addEventListener('submit', (e) => {
+    els.pinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (els.pinInput.value.trim() === Store.getPin()) {
+      const entered = els.pinInput.value.trim();
+      let valid = false;
+      let cloudChecked = false;
+
+      if (window.StudioCloud && window.StudioCloud.enabled) {
+        try {
+          valid = await window.StudioCloud.verifyCeoPin(entered);
+          cloudChecked = true;
+        } catch {
+          cloudChecked = false;
+        }
+      }
+
+      if (!cloudChecked) {
+        valid = entered === Store.getPin();
+      }
+
+      if (valid) {
         adminState.unlocked = true;
+        adminState.pin = entered;
         els.lockScreen.hidden = true;
         els.workspace.hidden = false;
         els.pinError.hidden = true;
+        setCloudBadge(cloudChecked);
         renderAllAdmin();
+        if (cloudChecked) syncAdminFromCloud();
       } else {
         els.pinError.hidden = false;
         els.pinInput.select();
@@ -280,7 +331,7 @@
       renderBookings();
     });
 
-    els.bookingsList.addEventListener('change', (e) => {
+    els.bookingsList.addEventListener('change', async (e) => {
       const sel = e.target.closest('.booking-status-select');
       if (!sel) return;
       const list = Store.getBookings();
@@ -289,6 +340,9 @@
         target.status = sel.value;
         Store.saveBookings(list);
         renderAllAdmin();
+        if (adminState.cloudOnline && window.StudioCloud) {
+          window.StudioCloud.updateBookingStatus(adminState.pin, target.id, target.status).catch(() => {});
+        }
         window.showStudioToast && window.showStudioToast('Status atualizado!');
       }
     });
@@ -309,9 +363,13 @@
       }
       const del = e.target.closest('.delete-booking-btn');
       if (!del) return;
-      const list = Store.getBookings().filter((b) => b.id !== del.dataset.deleteBooking);
+      const delId = del.dataset.deleteBooking;
+      const list = Store.getBookings().filter((b) => b.id !== delId);
       Store.saveBookings(list);
       renderAllAdmin();
+      if (adminState.cloudOnline && window.StudioCloud) {
+        window.StudioCloud.deleteBooking(adminState.pin, delId).catch(() => {});
+      }
       window.showStudioToast && window.showStudioToast('Agendamento removido.');
     });
 
@@ -342,7 +400,7 @@
       if (!name || price <= 0) return;
 
       const list = Store.getServices();
-      list.push({
+      const newSvc = {
         id: `svc-${Date.now().toString(36)}`,
         name,
         category: els.newSvcCategory.value,
@@ -351,8 +409,12 @@
         badge: 'Novidade',
         description: 'Atendimento personalizado a domicílio com acabamento Studio Ana Clara.',
         active: true
-      });
+      };
+      list.push(newSvc);
       Store.saveServices(list);
+      if (adminState.cloudOnline && window.StudioCloud) {
+        window.StudioCloud.upsertService(adminState.pin, newSvc).catch(() => {});
+      }
       els.addServiceForm.reset();
       els.newSvcDuration.value = '45';
       renderCatalog();
@@ -373,10 +435,16 @@
         if (price > 0) target.price = price;
         if (duration > 0) target.duration = duration;
         Store.saveServices(list);
+        if (adminState.cloudOnline && window.StudioCloud) {
+          window.StudioCloud.upsertService(adminState.pin, target).catch(() => {});
+        }
         window.showStudioToast && window.showStudioToast(`"${target.name}" atualizado na vitrine!`);
       } else if (e.target.closest('.toggle-svc-active')) {
         target.active = target.active === false;
         Store.saveServices(list);
+        if (adminState.cloudOnline && window.StudioCloud) {
+          window.StudioCloud.upsertService(adminState.pin, target).catch(() => {});
+        }
         renderCatalog();
         window.showStudioToast && window.showStudioToast(target.active ? 'Serviço ativado.' : 'Serviço ocultado do site.');
       }
@@ -390,6 +458,9 @@
       const list = Store.getCoupons().filter((c) => c.code.toUpperCase() !== code);
       list.push({ code, percent, active: true });
       Store.saveCoupons(list);
+      if (adminState.cloudOnline && window.StudioCloud) {
+        window.StudioCloud.upsertCoupon(adminState.pin, code, percent).catch(() => {});
+      }
       els.addCouponForm.reset();
       renderCoupons();
       window.showStudioToast && window.showStudioToast(`Cupom ${code} criado!`);
@@ -398,15 +469,28 @@
     els.couponsList.addEventListener('click', (e) => {
       const btn = e.target.closest('.delete-coupon-btn');
       if (!btn) return;
-      const list = Store.getCoupons().filter((c) => c.code !== btn.dataset.code);
+      const code = btn.dataset.code;
+      const list = Store.getCoupons().filter((c) => c.code !== code);
       Store.saveCoupons(list);
+      if (adminState.cloudOnline && window.StudioCloud) {
+        window.StudioCloud.deleteCoupon(adminState.pin, code).catch(() => {});
+      }
       renderCoupons();
     });
 
-    els.changePinForm.addEventListener('submit', (e) => {
+    els.changePinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const pin = els.newPinInput.value.trim();
       if (pin.length < 4) return;
+      if (adminState.cloudOnline && window.StudioCloud) {
+        try {
+          await window.StudioCloud.changePin(adminState.pin, pin);
+          adminState.pin = pin;
+        } catch {
+          window.showStudioToast && window.showStudioToast('Erro ao atualizar PIN na nuvem.');
+          return;
+        }
+      }
       Store.setPin(pin);
       els.changePinForm.reset();
       window.showStudioToast && window.showStudioToast('PIN executivo atualizado!');

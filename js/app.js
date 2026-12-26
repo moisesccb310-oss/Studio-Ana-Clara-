@@ -634,6 +634,11 @@
     const alreadySaved = existing.some((b) => b.id === draft.bookingData.id);
     if (!alreadySaved) {
       Store.addBooking(draft.bookingData);
+      if (window.StudioCloud && window.StudioCloud.enabled) {
+        window.StudioCloud.createBooking(draft.bookingData).catch(() => {
+          // Local copy already saved as graceful offline fallback
+        });
+      }
     }
 
     window.open(draft.waUrl, '_blank', 'noopener');
@@ -785,6 +790,21 @@
     targets.forEach((el) => observer.observe(el));
   }
 
+  async function syncPublicFromCloud() {
+    if (!window.StudioCloud || !window.StudioCloud.enabled) return;
+    try {
+      const data = await window.StudioCloud.fetchPublicCatalog();
+      if (data && Array.isArray(data.services) && data.services.length > 0) {
+        Store.saveServices(data.services);
+      }
+      if (data && Array.isArray(data.coupons)) {
+        Store.saveCoupons(data.coupons);
+      }
+    } catch {
+      // Falls back seamlessly to local catalog until schema.sql is applied
+    }
+  }
+
   function init() {
     cacheElements();
     if (els.currentYear) els.currentYear.textContent = String(new Date().getFullYear());
@@ -798,6 +818,7 @@
     renderTestimonials();
     renderFaq();
     initScrollReveal();
+    syncPublicFromCloud();
   }
 
   document.addEventListener('DOMContentLoaded', init);
