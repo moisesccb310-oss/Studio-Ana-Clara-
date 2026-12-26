@@ -180,6 +180,7 @@
               <option value="concluido" ${b.status === 'concluido' ? 'selected' : ''}>Concluído</option>
               <option value="cancelado" ${b.status === 'cancelado' ? 'selected' : ''}>Cancelado</option>
             </select>
+            <button type="button" class="btn btn-outline btn-sm download-booking-pdf-btn" data-pdf-booking="${Store.escapeHtml(b.id)}">📄 PDF</button>
             ${waLink ? `<a class="btn btn-outline btn-sm" href="${waLink}" target="_blank" rel="noopener">Confirmar WhatsApp</a>` : ''}
             <button type="button" class="btn btn-danger-outline btn-sm delete-booking-btn" data-delete-booking="${Store.escapeHtml(b.id)}">Excluir</button>
           </div>
@@ -292,7 +293,20 @@
       }
     });
 
-    els.bookingsList.addEventListener('click', (e) => {
+    els.bookingsList.addEventListener('click', async (e) => {
+      const pdfBtn = e.target.closest('.download-booking-pdf-btn');
+      if (pdfBtn) {
+        const target = Store.getBookings().find((b) => b.id === pdfBtn.dataset.pdfBooking);
+        if (target && window.StudioPDF) {
+          try {
+            await window.StudioPDF.generateBookingReceiptPDF(target);
+            window.showStudioToast && window.showStudioToast('Comprovante PDF baixado!');
+          } catch {
+            window.showStudioToast && window.showStudioToast('Erro ao gerar PDF.');
+          }
+        }
+        return;
+      }
       const del = e.target.closest('.delete-booking-btn');
       if (!del) return;
       const list = Store.getBookings().filter((b) => b.id !== del.dataset.deleteBooking);

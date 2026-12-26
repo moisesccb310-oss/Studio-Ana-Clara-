@@ -48,6 +48,8 @@
   </script>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
 
   <!-- Header Glassmorphism -->
@@ -114,6 +116,7 @@
     <!-- Hero Editorial -->
     <section class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-secondary" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="eyebrow-pill">
@@ -352,6 +355,16 @@
 
           <!-- Formulário de Dados -->
           <form class="booking-form-card" id="bookingForm" novalidate>
+            <div class="form-progress-wrap">
+              <div class="form-progress-head">
+                <span id="formProgressLabel">Progresso do agendamento</span>
+                <strong id="formProgressPercent">0%</strong>
+              </div>
+              <div class="form-progress-track">
+                <div class="form-progress-fill" id="formProgressFill" style="width:0%"></div>
+              </div>
+            </div>
+
             <div class="form-row-2">
               <div class="field">
                 <label for="clientName">Seu nome completo *</label>
@@ -399,12 +412,12 @@
 
             <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBookingBtn">
-              Confirmar e Enviar pelo WhatsApp
+            <button type="submit" class="btn btn-primary btn-lg btn-block btn-shimmer" id="submitBookingBtn">
+              <span>Confirmar, Gerar PDF e Enviar no WhatsApp</span>
             </button>
 
             <p class="form-footnote">
-              Você será redirecionada para o WhatsApp oficial <strong>(11) 97503-1898</strong> com seu pedido preenchido.
+              Você receberá automaticamente o <strong>Comprovante em PDF</strong> e abrirá o WhatsApp oficial <strong>(11) 97503-1898</strong>.
             </p>
           </form>
         </div>
@@ -611,11 +624,46 @@
     </div>
   </div>
 
+  <!-- Back to Top Button (Desktop) -->
+  <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Voltar ao topo" title="Voltar ao topo" hidden>↑</button>
+
+  <!-- Modal de Confirmação & Comprovante PDF -->
+  <div class="modal-backdrop" id="bookingSuccessModal" hidden role="dialog" aria-modal="true" aria-label="Pré-agendamento confirmado">
+    <div class="success-dialog">
+      <button type="button" class="modal-close static success-close" id="closeSuccessModalBtn" aria-label="Fechar">✕</button>
+      <div class="success-check-wrap" aria-hidden="true">
+        <div class="success-ring"></div>
+        <svg class="success-check" viewBox="0 0 52 52">
+          <path d="M14 27 l8 8 l16 -18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="badge-soft badge-save" id="successPdfBadge">✓ Comprovante PDF gerado automaticamente</span>
+      <h3 class="success-title">Pré-Agendamento Pronto!</h3>
+      <p class="success-subtitle">
+        Protocolo <strong id="successProtocol">#SAC-0000</strong> registrado com sucesso.
+      </p>
+
+      <div class="success-summary" id="successSummaryBox"></div>
+
+      <div class="success-actions">
+        <a href="#" target="_blank" rel="noopener" class="btn btn-primary btn-lg btn-block btn-shimmer" id="successWhatsAppBtn">
+          Abrir WhatsApp com Pedido Pronto
+        </a>
+        <button type="button" class="btn btn-outline btn-block" id="redownloadPdfBtn">
+          📄 Baixar Comprovante em PDF Novamente
+        </button>
+      </div>
+      <small class="success-note">Guarde o comprovante em PDF. O pagamento é realizado somente após o atendimento.</small>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="./js/data.js"></script>
+  <script src="./js/pdf-receipt.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/admin.js"></script>
 </body>

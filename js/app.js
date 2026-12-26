@@ -10,7 +10,9 @@
     galleryFilter: 'todos',
     selectedIds: new Set(['pe-e-mao']),
     appliedCoupon: null,
-    lightboxIndex: 0
+    lightboxIndex: 0,
+    lastBooking: null,
+    lastWhatsAppUrl: ''
   };
 
   const els = {};
@@ -66,6 +68,23 @@
 
     els.toast = document.getElementById('toast');
     els.currentYear = document.getElementById('currentYear');
+
+    els.scrollProgress = document.getElementById('scrollProgress');
+    els.siteHeader = document.getElementById('topo');
+    els.backToTopBtn = document.getElementById('backToTopBtn');
+    els.confettiLayer = document.getElementById('confettiLayer');
+
+    els.formProgressLabel = document.getElementById('formProgressLabel');
+    els.formProgressPercent = document.getElementById('formProgressPercent');
+    els.formProgressFill = document.getElementById('formProgressFill');
+
+    els.bookingSuccessModal = document.getElementById('bookingSuccessModal');
+    els.closeSuccessModalBtn = document.getElementById('closeSuccessModalBtn');
+    els.successPdfBadge = document.getElementById('successPdfBadge');
+    els.successProtocol = document.getElementById('successProtocol');
+    els.successSummaryBox = document.getElementById('successSummaryBox');
+    els.successWhatsAppBtn = document.getElementById('successWhatsAppBtn');
+    els.redownloadPdfBtn = document.getElementById('redownloadPdfBtn');
   }
 
   /* Toast Helper */
@@ -210,9 +229,16 @@
     const { items, discount, total, duration } = calculateTotals();
 
     // Header badge & mobile floating bar
+    const prevCount = Number(els.headerBagCount.textContent || 0);
     els.headerBagCount.textContent = String(items.length);
     els.headerBagCount.hidden = items.length === 0;
+    if (items.length !== prevCount && items.length > 0) {
+      els.headerBagCount.classList.remove('is-bumping');
+      void els.headerBagCount.offsetWidth;
+      els.headerBagCount.classList.add('is-bumping');
+    }
     els.clearCartBtn.hidden = items.length === 0;
+    updateFormProgress();
 
     if (items.length === 0) {
       els.cartItemsList.innerHTML = `
@@ -417,9 +443,82 @@
     });
 
     els.bookingForm.addEventListener('submit', handleBookingSubmit);
+    els.bookingForm.addEventListener('input', updateFormProgress);
+    els.bookingForm.addEventListener('change', updateFormProgress);
+    updateFormProgress();
   }
 
-  function handleBookingSubmit(e) {
+  function updateFormProgress() {
+    if (!els.formProgressFill) return;
+    const checks = [
+      state.selectedIds.size > 0,
+      Boolean(els.clientName && els.clientName.value.trim()),
+      Boolean(els.bookingDate && els.bookingDate.value),
+      Boolean(els.bookingTime && els.bookingTime.value),
+      Boolean(els.clientNeighborhood && els.clientNeighborhood.value.trim())
+    ];
+    const done = checks.filter(Boolean).length;
+    const pct = Math.round((done / checks.length) * 100);
+    els.formProgressFill.style.width = `${pct}%`;
+    els.formProgressPercent.textContent = `${pct}%`;
+    els.formProgressLabel.textContent = pct === 100
+      ? 'Tudo pronto! Clique para gerar seu PDF e enviar'
+      : `Faltam ${checks.length - done} ${checks.length - done === 1 ? 'passo' : 'passos'} para concluir`;
+  }
+
+  function launchConfetti() {
+    if (!els.confettiLayer) return;
+    const colors = ['#d79a8c', '#9b3550', '#f3c2cc', '#732037', '#e7b9ae', '#1f7a4c'];
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 38; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty('--dur', `${1.6 + Math.random() * 1.4}s`);
+      piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 140}px`);
+      piece.style.setProperty('--rot', `${320 + Math.random() * 480}deg`);
+      piece.style.animationDelay = `${Math.random() * 0.25}s`;
+      frag.appendChild(piece);
+    }
+    els.confettiLayer.innerHTML = '';
+    els.confettiLayer.appendChild(frag);
+    setTimeout(() => {
+      if (els.confettiLayer) els.confettiLayer.innerHTML = '';
+    }, 3400);
+  }
+
+  function openSuccessModal(booking, waUrl, pdfOk) {
+    state.lastBooking = booking;
+    state.lastWhatsAppUrl = waUrl;
+    const dateBR = booking.date ? booking.date.split('-').reverse().join('/') : '-';
+    const svcNames = (booking.services || []).map((s) => s.name).join(', ');
+
+    els.successProtocol.textContent = `#${booking.id}`;
+    els.successWhatsAppBtn.href = waUrl;
+    els.successPdfBadge.textContent = pdfOk
+      ? '✓ Comprovante PDF baixado automaticamente'
+      : '📄 Clique abaixo para baixar seu Comprovante PDF';
+
+    els.successSummaryBox.innerHTML = `
+      <div class="success-summary-row"><span>Cliente</span><strong>${Store.escapeHtml(booking.clientName)}</strong></div>
+      <div class="success-summary-row"><span>Data e Horário</span><strong>${Store.escapeHtml(dateBR)} às ${Store.escapeHtml(booking.time)}</strong></div>
+      <div class="success-summary-row"><span>Bairro</span><strong>${Store.escapeHtml(booking.neighborhood)}</strong></div>
+      <div class="success-summary-row"><span>Serviços</span><strong>${Store.escapeHtml(svcNames)}</strong></div>
+      <div class="success-summary-row highlight"><span>Total Estimado</span><strong>${Store.formatCurrency(booking.total)}</strong></div>
+    `;
+
+    els.bookingSuccessModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    launchConfetti();
+  }
+
+  function closeSuccessModal() {
+    els.bookingSuccessModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  async function handleBookingSubmit(e) {
     e.preventDefault();
     const { items, subtotal, discount, total, duration } = calculateTotals();
     const name = els.clientName.value.trim();
@@ -471,7 +570,7 @@
     ].filter(Boolean);
 
     // Register booking in CEO Dashboard
-    Store.addBooking({
+    const bookingRecord = Store.addBooking({
       id: `SAC-${Date.now().toString(36).toUpperCase()}`,
       createdAt: new Date().toISOString(),
       clientName: name,
@@ -480,7 +579,8 @@
       date: dateVal,
       time: timeVal,
       notes,
-      services: items.map((s) => ({ id: s.id, name: s.name, price: Number(s.price) })),
+      services: items.map((s) => ({ id: s.id, name: s.name, price: Number(s.price), duration: Number(s.duration || 40) })),
+      duration,
       subtotal,
       discount,
       coupon: state.appliedCoupon ? state.appliedCoupon.code : null,
@@ -488,9 +588,22 @@
       status: 'pendente'
     });
 
-    showToast('Pedido registrado! Abrindo WhatsApp...');
     const waUrl = Store.buildWhatsAppUrl(lines.join('\n'));
     window.open(waUrl, '_blank', 'noopener');
+
+    // Generate & automatically download luxury PDF receipt
+    let pdfOk = false;
+    if (window.StudioPDF && typeof window.StudioPDF.generateBookingReceiptPDF === 'function') {
+      try {
+        await window.StudioPDF.generateBookingReceiptPDF(bookingRecord);
+        pdfOk = true;
+      } catch {
+        pdfOk = false;
+      }
+    }
+
+    showToast(pdfOk ? 'Comprovante PDF gerado e WhatsApp aberto!' : 'Pedido registrado! WhatsApp aberto.');
+    openSuccessModal(bookingRecord, waUrl, pdfOk);
   }
 
   function showFormError(msg) {
@@ -558,17 +671,83 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!els.lightboxModal.hidden) closeLightbox();
+        if (els.bookingSuccessModal && !els.bookingSuccessModal.hidden) closeSuccessModal();
+      }
       if (!els.lightboxModal.hidden) {
-        if (e.key === 'Escape') closeLightbox();
         if (e.key === 'ArrowLeft') openLightbox(state.lightboxIndex - 1);
         if (e.key === 'ArrowRight') openLightbox(state.lightboxIndex + 1);
       }
     });
 
+    if (els.closeSuccessModalBtn) {
+      els.closeSuccessModalBtn.addEventListener('click', closeSuccessModal);
+    }
+    if (els.bookingSuccessModal) {
+      els.bookingSuccessModal.addEventListener('click', (e) => {
+        if (e.target === els.bookingSuccessModal) closeSuccessModal();
+      });
+    }
+    if (els.redownloadPdfBtn) {
+      els.redownloadPdfBtn.addEventListener('click', async () => {
+        if (!state.lastBooking || !window.StudioPDF) return;
+        try {
+          await window.StudioPDF.generateBookingReceiptPDF(state.lastBooking);
+          showToast('Comprovante PDF baixado novamente!');
+        } catch {
+          showToast('Não foi possível gerar o PDF agora. Verifique sua conexão.');
+        }
+      });
+    }
+
+    if (els.backToTopBtn) {
+      els.backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // Scroll Progress & Header Elevation
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      if (els.scrollProgress) els.scrollProgress.style.width = `${progress}%`;
+      if (els.siteHeader) els.siteHeader.classList.toggle('is-scrolled', scrollTop > 18);
+      if (els.backToTopBtn) els.backToTopBtn.hidden = scrollTop < 420;
+    }, { passive: true });
+
     // React to CEO panel live edits
     window.addEventListener('sac:catalog-updated', () => {
       refreshCartAndServices();
     });
+  }
+
+  /* Smooth Scroll Reveal Observer */
+  function initScrollReveal() {
+    const targets = document.querySelectorAll(
+      '.section-header, .feature-card, .step-card, .testimonial-card, .booking-summary-card, .booking-form-card, .faq-item, .contact-banner'
+    );
+    targets.forEach((el, idx) => {
+      el.classList.add('reveal');
+      el.style.setProperty('--reveal-delay', `${(idx % 4) * 70}ms`);
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+    targets.forEach((el) => observer.observe(el));
   }
 
   function init() {
@@ -583,6 +762,7 @@
     renderGallery();
     renderTestimonials();
     renderFaq();
+    initScrollReveal();
   }
 
   document.addEventListener('DOMContentLoaded', init);
