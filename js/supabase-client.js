@@ -1,6 +1,6 @@
 /* ==========================================================================
    Studio Ana Clara — Supabase Cloud Client (Project: studio-ana-clara)
-   Uses only public URL + Publishable Key (safe for browser/static hosting)
+   Uses only public URL + Publishable Key + Supabase Auth (zero secrets in code)
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,7 +11,10 @@
   let client = null;
   if (window.supabase && typeof window.supabase.createClient === 'function') {
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: false }
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true
+      }
     });
   }
 
@@ -62,6 +65,7 @@
     url: SUPABASE_URL,
     connected: false,
 
+    /* Public Storefront Methods */
     async fetchPublicCatalog() {
       if (!client) return null;
       const [svcRes, cpnRes] = await Promise.all([
@@ -99,91 +103,110 @@
       return true;
     },
 
-    async verifyCeoPin(pin) {
+    /* Supabase Auth Methods (CEO Panel) */
+    async getSession() {
       if (!client) return null;
-      const { data, error } = await client.rpc('ceo_verify_pin', { p_pin: String(pin) });
-      if (error) throw error;
-      this.connected = true;
-      return Boolean(data);
+      const { data, error } = await client.auth.getSession();
+      if (error) return null;
+      return data?.session || null;
     },
 
-    async fetchCeoDashboard(pin) {
-      if (!client) return null;
-      const { data, error } = await client.rpc('ceo_get_dashboard_data', { p_pin: String(pin) });
+    async signIn(email, password) {
+      if (!client) throw new Error('Cliente Supabase indisponível.');
+      const { data, error } = await client.auth.signInWithPassword({
+        email: String(email).trim(),
+        password: String(password)
+      });
       if (error) throw error;
       this.connected = true;
+      return data.session;
+    },
+
+    async signOut() {
+      if (!client) return;
+      await client.auth.signOut();
+    },
+
+    async updatePassword(newPassword) {
+      if (!client) throw new Error('Cliente Supabase indisponível.');
+      const { error } = await client.auth.updateUser({ password: String(newPassword) });
+      if (error) throw error;
+      return true;
+    },
+
+    /* Authenticated CEO CRUD Methods (protected by RLS private.is_ceo_admin()) */
+    async fetchCeoDashboard() {
+      if (!client) return null;
+      const [svcRes, bkgRes, cpnRes] = await Promise.all([
+        client.from('services').select('*').order('sort_order', { ascending: true }),
+        client.from('bookings').select('*').order('created_at', { ascending: false }),
+        client.from('coupons').select('*').order('created_at', { ascending: false })
+      ]);
+      if (svcRes.error) throw svcRes.error;
+      if (bkgRes.error) throw bkgRes.error;
+      if (cpnRes.error) throw cpnRes.error;
+      this.connected = true;
       return {
-        services: (data?.services || []).map(mapDbService),
-        bookings: (data?.bookings || []).map(mapDbBooking),
-        coupons: (data?.coupons || []).map(mapDbCoupon)
+        services: (svcRes.data || []).map(mapDbService),
+        bookings: (bkgRes.data || []).map(mapDbBooking),
+        coupons: (cpnRes.data || []).map(mapDbCoupon)
       };
     },
 
-    async updateBookingStatus(pin, bookingId, status) {
+    async updateBookingStatus(bookingId, status) {
       if (!client) return false;
-      const { error } = await client.rpc('ceo_update_booking_status', {
-        p_pin: String(pin),
-        p_booking_id: bookingId,
-        p_status: status
+      const { error } = await client
+        .from('bookings')
+        .update({ status })
+        .eq('id', bookingId);
+      if (error) throw error;
+      return true;
+    },
+
+    async deleteBooking(bookingId) {
+      if (!client) return false;
+      const { error } = await client
+        .from('bookings')
+        .delete()
+        .eq('id', bookingId);
+      if (error) throw error;
+      return true;
+    },
+
+    async upsertService(svc) {
+      if (!client) return false;
+      const { error } = await client.from('services').upsert({
+        id: svc.id,
+        name: svc.name,
+        category: svc.category,
+        price: Number(svc.price),
+        duration: Number(svc.duration || 45),
+        badge: svc.badge || '',
+        is_save: Boolean(svc.isSave),
+        description: svc.description || '',
+        active: svc.active !== false
       });
       if (error) throw error;
       return true;
     },
 
-    async deleteBooking(pin, bookingId) {
+    async upsertCoupon(code, percent) {
       if (!client) return false;
-      const { error } = await client.rpc('ceo_delete_booking', {
-        p_pin: String(pin),
-        p_booking_id: bookingId
+      const { error } = await client.from('coupons').upsert({
+        code: String(code).trim().toUpperCase(),
+        percent: Number(percent),
+        active: true
       });
       if (error) throw error;
       return true;
     },
 
-    async upsertService(pin, svc) {
+    async deleteCoupon(code) {
       if (!client) return false;
-      const { error } = await client.rpc('ceo_upsert_service', {
-        p_pin: String(pin),
-        p_id: svc.id,
-        p_name: svc.name,
-        p_category: svc.category,
-        p_price: Number(svc.price),
-        p_duration: Number(svc.duration || 45),
-        p_badge: svc.badge || '',
-        p_description: svc.description || '',
-        p_active: svc.active !== false
-      });
-      if (error) throw error;
-      return true;
-    },
-
-    async upsertCoupon(pin, code, percent) {
-      if (!client) return false;
-      const { error } = await client.rpc('ceo_upsert_coupon', {
-        p_pin: String(pin),
-        p_code: code,
-        p_percent: Number(percent)
-      });
-      if (error) throw error;
-      return true;
-    },
-
-    async deleteCoupon(pin, code) {
-      if (!client) return false;
-      const { error } = await client.rpc('ceo_delete_coupon', {
-        p_pin: String(pin),
-        p_code: code
-      });
-      if (error) throw error;
-      return true;
-    },
-
-    async changePin(currentPin, newPin) {
-      if (!client) return false;
-      const { error } = await client.rpc('ceo_change_pin', {
-        p_current_pin: String(currentPin),
-        p_new_pin: String(newPin)
-      });
+      const { error } = await client
+        .from('coupons')
+        .delete()
+        .eq('code', String(code).trim().toUpperCase());
       if (error) throw error;
       return true;
     }

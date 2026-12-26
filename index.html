@@ -525,22 +525,27 @@
             <small>Gestão Executiva • <span id="cloudStatusBadge">Verificando nuvem...</span></small>
           </div>
         </div>
-        <button type="button" class="modal-close static" id="closeAdminBtn" aria-label="Fechar Painel CEO">✕</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn" hidden>Sair</button>
+          <button type="button" class="modal-close static" id="closeAdminBtn" aria-label="Fechar Painel CEO">✕</button>
+        </div>
       </div>
 
-      <!-- Tela de PIN -->
+      <!-- Tela de Login Admin (Supabase Auth) -->
       <div class="admin-lock" id="adminLockScreen">
         <div class="lock-card">
           <span class="lock-icon" aria-hidden="true">🔐</span>
-          <h3>Acesso Restrito à Gestora</h3>
-          <p>Digite o PIN executivo para acessar os indicadores, agenda e editor de preços.</p>
-          <form id="adminPinForm">
-            <label for="adminPinInput" class="sr-only">PIN de acesso</label>
-            <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" placeholder="Digite o PIN" autocomplete="off" required>
-            <button type="submit" class="btn btn-primary btn-block">Entrar no Painel</button>
+          <h3>Acesso Administrativo</h3>
+          <p>Entre com seu e-mail e senha de gestora para acessar indicadores, agenda e catálogo na nuvem.</p>
+          <form id="adminLoginForm">
+            <label for="adminEmailInput" class="sr-only">E-mail administrativo</label>
+            <input type="email" id="adminEmailInput" placeholder="E-mail da gestora" autocomplete="username" required>
+            <label for="adminPasswordInput" class="sr-only">Senha</label>
+            <input type="password" id="adminPasswordInput" placeholder="Sua senha" autocomplete="current-password" required>
+            <button type="submit" class="btn btn-primary btn-block" id="adminLoginSubmitBtn">Entrar no Painel CEO</button>
           </form>
-          <p class="pin-error" id="pinError" hidden>PIN incorreto. Tente novamente.</p>
-          <small class="pin-hint">PIN inicial padrão: <code>2026</code> (pode ser alterado nas configurações).</small>
+          <p class="pin-error" id="loginError" hidden>E-mail ou senha incorretos.</p>
+          <small class="pin-hint">Autenticação protegida por <strong>Supabase Auth</strong> + RLS.</small>
         </div>
       </div>
 
@@ -615,13 +620,13 @@
           <div class="admin-card">
             <h4>Segurança &amp; Dados</h4>
             <div class="settings-actions">
-              <form id="changePinForm" class="inline-admin-form">
-                <input type="password" id="newPinInput" inputmode="numeric" minlength="4" maxlength="8" placeholder="Novo PIN (4-8 dígitos)" required>
-                <button type="submit" class="btn btn-outline btn-sm">Alterar PIN</button>
+              <form id="changePasswordForm" class="inline-admin-form">
+                <input type="password" id="newPasswordInput" minlength="8" placeholder="Nova senha (mín. 8 caracteres)" autocomplete="new-password" required>
+                <button type="submit" class="btn btn-outline btn-sm">Alterar Senha</button>
               </form>
               <div class="backup-buttons">
                 <button type="button" class="btn btn-outline btn-sm" id="exportJsonBtn">Baixar Backup (JSON)</button>
-                <button type="button" class="btn btn-danger-outline btn-sm" id="resetDataBtn">Restaurar Padrões</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="resetDataBtn">Restaurar Padrões Locais</button>
               </div>
             </div>
           </div>

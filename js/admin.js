@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Studio Ana Clara — Painel CEO (Executive Dashboard, CRM, Catalog & Backup)
+   Studio Ana Clara — Painel CEO (Supabase Auth + Executive Dashboard + CRM)
    ========================================================================== */
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   const Store = window.StudioStore;
   const adminState = {
     unlocked: false,
-    pin: '',
+    userEmail: '',
     cloudOnline: false,
     activeTab: 'dashboard',
     bookingFilter: 'todos'
@@ -23,11 +23,15 @@
       document.getElementById('openAdminFooterBtn')
     ].filter(Boolean);
     els.closeBtn = document.getElementById('closeAdminBtn');
+    els.logoutBtn = document.getElementById('adminLogoutBtn');
     els.lockScreen = document.getElementById('adminLockScreen');
     els.workspace = document.getElementById('adminWorkspace');
-    els.pinForm = document.getElementById('adminPinForm');
-    els.pinInput = document.getElementById('adminPinInput');
-    els.pinError = document.getElementById('pinError');
+
+    els.loginForm = document.getElementById('adminLoginForm');
+    els.emailInput = document.getElementById('adminEmailInput');
+    els.passwordInput = document.getElementById('adminPasswordInput');
+    els.loginSubmitBtn = document.getElementById('adminLoginSubmitBtn');
+    els.loginError = document.getElementById('loginError');
 
     els.tabs = document.querySelectorAll('.admin-tab');
     els.panels = document.querySelectorAll('.admin-panel');
@@ -50,55 +54,81 @@
     els.newCouponPercent = document.getElementById('newCouponPercent');
     els.couponsList = document.getElementById('adminCouponsList');
 
-    els.changePinForm = document.getElementById('changePinForm');
-    els.newPinInput = document.getElementById('newPinInput');
+    els.changePasswordForm = document.getElementById('changePasswordForm');
+    els.newPasswordInput = document.getElementById('newPasswordInput');
     els.exportJsonBtn = document.getElementById('exportJsonBtn');
     els.resetDataBtn = document.getElementById('resetDataBtn');
     els.cloudStatusBadge = document.getElementById('cloudStatusBadge');
   }
 
-  function setCloudBadge(online) {
+  function setCloudBadge(online, email) {
     adminState.cloudOnline = online;
     if (!els.cloudStatusBadge) return;
-    els.cloudStatusBadge.textContent = online
-      ? '☁️ Supabase Conectado'
-      : '💾 Modo Local (offline)';
+    if (online) {
+      els.cloudStatusBadge.textContent = email
+        ? `☁️ Supabase (${email})`
+        : '☁️ Supabase Conectado';
+    } else {
+      els.cloudStatusBadge.textContent = '🔒 Faça login para sincronizar';
+    }
   }
 
   async function syncAdminFromCloud() {
-    if (!window.StudioCloud || !window.StudioCloud.enabled || !adminState.pin) {
+    if (!window.StudioCloud || !window.StudioCloud.enabled) {
       setCloudBadge(false);
       return;
     }
     try {
-      const data = await window.StudioCloud.fetchCeoDashboard(adminState.pin);
+      const data = await window.StudioCloud.fetchCeoDashboard();
       if (data) {
         if (data.services && data.services.length) Store.saveServices(data.services);
         if (data.bookings) Store.saveBookings(data.bookings);
         if (data.coupons) Store.saveCoupons(data.coupons);
-        setCloudBadge(true);
+        setCloudBadge(true, adminState.userEmail);
         renderAllAdmin();
       }
     } catch {
       setCloudBadge(false);
+      window.showStudioToast && window.showStudioToast('Sem permissão de administrador ou falha na conexão.');
     }
   }
 
-  function openAdmin() {
+  function showUnlockedWorkspace(email) {
+    adminState.unlocked = true;
+    adminState.userEmail = email || '';
+    els.lockScreen.hidden = true;
+    els.workspace.hidden = false;
+    if (els.logoutBtn) els.logoutBtn.hidden = false;
+    els.loginError.hidden = true;
+    setCloudBadge(true, email);
+    renderAllAdmin();
+    syncAdminFromCloud();
+  }
+
+  function showLockScreen() {
+    adminState.unlocked = false;
+    adminState.userEmail = '';
+    els.lockScreen.hidden = false;
+    els.workspace.hidden = true;
+    if (els.logoutBtn) els.logoutBtn.hidden = true;
+    els.passwordInput.value = '';
+    els.loginError.hidden = true;
+    setCloudBadge(false);
+    setTimeout(() => els.emailInput.focus(), 50);
+  }
+
+  async function openAdmin() {
     els.modal.hidden = false;
     document.body.style.overflow = 'hidden';
-    if (adminState.unlocked) {
-      els.lockScreen.hidden = true;
-      els.workspace.hidden = false;
-      renderAllAdmin();
-      syncAdminFromCloud();
-    } else {
-      els.lockScreen.hidden = false;
-      els.workspace.hidden = true;
-      els.pinInput.value = '';
-      els.pinError.hidden = true;
-      setTimeout(() => els.pinInput.focus(), 50);
+
+    if (window.StudioCloud && window.StudioCloud.enabled) {
+      const session = await window.StudioCloud.getSession();
+      if (session && session.user) {
+        showUnlockedWorkspace(session.user.email);
+        return;
+      }
     }
+    showLockScreen();
   }
 
   function closeAdmin() {
@@ -151,7 +181,6 @@
       </div>
     `;
 
-    // Top services bar chart
     const counts = {};
     validBookings.forEach((b) => {
       (b.services || []).forEach((s) => {
@@ -285,37 +314,37 @@
       if (e.target === els.modal) closeAdmin();
     });
 
-    els.pinForm.addEventListener('submit', async (e) => {
+    if (els.logoutBtn) {
+      els.logoutBtn.addEventListener('click', async () => {
+        if (window.StudioCloud) await window.StudioCloud.signOut();
+        showLockScreen();
+        window.showStudioToast && window.showStudioToast('Sessão encerrada com segurança.');
+      });
+    }
+
+    els.loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const entered = els.pinInput.value.trim();
-      let valid = false;
-      let cloudChecked = false;
+      const email = els.emailInput.value.trim();
+      const password = els.passwordInput.value;
+      if (!email || !password) return;
 
-      if (window.StudioCloud && window.StudioCloud.enabled) {
-        try {
-          valid = await window.StudioCloud.verifyCeoPin(entered);
-          cloudChecked = true;
-        } catch {
-          cloudChecked = false;
-        }
-      }
+      els.loginSubmitBtn.disabled = true;
+      els.loginSubmitBtn.textContent = 'Entrando...';
+      els.loginError.hidden = true;
 
-      if (!cloudChecked) {
-        valid = entered === Store.getPin();
-      }
-
-      if (valid) {
-        adminState.unlocked = true;
-        adminState.pin = entered;
-        els.lockScreen.hidden = true;
-        els.workspace.hidden = false;
-        els.pinError.hidden = true;
-        setCloudBadge(cloudChecked);
-        renderAllAdmin();
-        if (cloudChecked) syncAdminFromCloud();
-      } else {
-        els.pinError.hidden = false;
-        els.pinInput.select();
+      try {
+        const session = await window.StudioCloud.signIn(email, password);
+        showUnlockedWorkspace(session?.user?.email || email);
+        window.showStudioToast && window.showStudioToast('Bem-vindo ao Painel CEO!');
+      } catch (err) {
+        els.loginError.textContent = err?.message === 'Invalid login credentials'
+          ? 'E-mail ou senha incorretos.'
+          : 'Não foi possível entrar. Verifique seu e-mail, senha e conexão.';
+        els.loginError.hidden = false;
+        els.passwordInput.select();
+      } finally {
+        els.loginSubmitBtn.disabled = false;
+        els.loginSubmitBtn.textContent = 'Entrar no Painel CEO';
       }
     });
 
@@ -341,7 +370,7 @@
         Store.saveBookings(list);
         renderAllAdmin();
         if (adminState.cloudOnline && window.StudioCloud) {
-          window.StudioCloud.updateBookingStatus(adminState.pin, target.id, target.status).catch(() => {});
+          window.StudioCloud.updateBookingStatus(target.id, target.status).catch(() => {});
         }
         window.showStudioToast && window.showStudioToast('Status atualizado!');
       }
@@ -368,7 +397,7 @@
       Store.saveBookings(list);
       renderAllAdmin();
       if (adminState.cloudOnline && window.StudioCloud) {
-        window.StudioCloud.deleteBooking(adminState.pin, delId).catch(() => {});
+        window.StudioCloud.deleteBooking(delId).catch(() => {});
       }
       window.showStudioToast && window.showStudioToast('Agendamento removido.');
     });
@@ -413,7 +442,7 @@
       list.push(newSvc);
       Store.saveServices(list);
       if (adminState.cloudOnline && window.StudioCloud) {
-        window.StudioCloud.upsertService(adminState.pin, newSvc).catch(() => {});
+        window.StudioCloud.upsertService(newSvc).catch(() => {});
       }
       els.addServiceForm.reset();
       els.newSvcDuration.value = '45';
@@ -436,14 +465,14 @@
         if (duration > 0) target.duration = duration;
         Store.saveServices(list);
         if (adminState.cloudOnline && window.StudioCloud) {
-          window.StudioCloud.upsertService(adminState.pin, target).catch(() => {});
+          window.StudioCloud.upsertService(target).catch(() => {});
         }
         window.showStudioToast && window.showStudioToast(`"${target.name}" atualizado na vitrine!`);
       } else if (e.target.closest('.toggle-svc-active')) {
         target.active = target.active === false;
         Store.saveServices(list);
         if (adminState.cloudOnline && window.StudioCloud) {
-          window.StudioCloud.upsertService(adminState.pin, target).catch(() => {});
+          window.StudioCloud.upsertService(target).catch(() => {});
         }
         renderCatalog();
         window.showStudioToast && window.showStudioToast(target.active ? 'Serviço ativado.' : 'Serviço ocultado do site.');
@@ -459,7 +488,7 @@
       list.push({ code, percent, active: true });
       Store.saveCoupons(list);
       if (adminState.cloudOnline && window.StudioCloud) {
-        window.StudioCloud.upsertCoupon(adminState.pin, code, percent).catch(() => {});
+        window.StudioCloud.upsertCoupon(code, percent).catch(() => {});
       }
       els.addCouponForm.reset();
       renderCoupons();
@@ -473,27 +502,22 @@
       const list = Store.getCoupons().filter((c) => c.code !== code);
       Store.saveCoupons(list);
       if (adminState.cloudOnline && window.StudioCloud) {
-        window.StudioCloud.deleteCoupon(adminState.pin, code).catch(() => {});
+        window.StudioCloud.deleteCoupon(code).catch(() => {});
       }
       renderCoupons();
     });
 
-    els.changePinForm.addEventListener('submit', async (e) => {
+    els.changePasswordForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pin = els.newPinInput.value.trim();
-      if (pin.length < 4) return;
-      if (adminState.cloudOnline && window.StudioCloud) {
-        try {
-          await window.StudioCloud.changePin(adminState.pin, pin);
-          adminState.pin = pin;
-        } catch {
-          window.showStudioToast && window.showStudioToast('Erro ao atualizar PIN na nuvem.');
-          return;
-        }
+      const nextPwd = els.newPasswordInput.value;
+      if (nextPwd.length < 8) return;
+      try {
+        await window.StudioCloud.updatePassword(nextPwd);
+        els.changePasswordForm.reset();
+        window.showStudioToast && window.showStudioToast('Senha atualizada com sucesso no Supabase!');
+      } catch {
+        window.showStudioToast && window.showStudioToast('Não foi possível alterar a senha agora.');
       }
-      Store.setPin(pin);
-      els.changePinForm.reset();
-      window.showStudioToast && window.showStudioToast('PIN executivo atualizado!');
     });
 
     els.exportJsonBtn.addEventListener('click', () => {
@@ -507,10 +531,10 @@
     });
 
     els.resetDataBtn.addEventListener('click', () => {
-      if (window.confirm('Deseja restaurar catálogo, cupons e dados para o padrão inicial?')) {
+      if (window.confirm('Deseja restaurar o cache local para o padrão inicial?')) {
         Store.resetAll();
         renderAllAdmin();
-        window.showStudioToast && window.showStudioToast('Dados restaurados para o padrão.');
+        window.showStudioToast && window.showStudioToast('Cache local restaurado.');
       }
     });
 
