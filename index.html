@@ -412,12 +412,18 @@
 
             <div id="formAlert" class="form-alert" role="alert" hidden></div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block btn-shimmer" id="submitBookingBtn">
-              <span>Confirmar, Gerar PDF e Enviar no WhatsApp</span>
-            </button>
+            <div class="form-actions-dual">
+              <button type="button" class="btn btn-outline btn-lg btn-pdf-action" id="generatePdfBtn">
+                <span aria-hidden="true">📄</span>
+                <span>Gerar Comprovante (PDF)</span>
+              </button>
+              <button type="submit" class="btn btn-primary btn-lg btn-shimmer" id="submitBookingBtn">
+                <span>Confirmar e Enviar no WhatsApp</span>
+              </button>
+            </div>
 
             <p class="form-footnote">
-              Você receberá automaticamente o <strong>Comprovante em PDF</strong> e abrirá o WhatsApp oficial <strong>(11) 97503-1898</strong>.
+              Gere seu <strong>Comprovante de Pré-Agendamento em PDF</strong> e confirme diretamente pelo WhatsApp oficial <strong>(11) 97503-1898</strong>.
             </p>
           </form>
         </div>

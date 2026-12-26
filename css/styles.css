@@ -1567,6 +1567,37 @@ input:focus, select:focus, textarea:focus {
   transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Dual Booking Action Buttons */
+.form-actions-dual {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+@media (min-width: 600px) {
+  .form-actions-dual {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.form-actions-dual .btn {
+  width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  padding: 14px 16px;
+}
+.btn-pdf-action {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+  color: var(--brand);
+}
+.btn-pdf-action:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
 /* Back to Top Floating Button */
 .back-to-top {
   position: fixed;

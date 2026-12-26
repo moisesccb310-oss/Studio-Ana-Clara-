@@ -52,6 +52,7 @@
     els.quickDateChips = document.getElementById('quickDateChips');
     els.quickTimeChips = document.getElementById('quickTimeChips');
     els.formAlert = document.getElementById('formAlert');
+    els.generatePdfBtn = document.getElementById('generatePdfBtn');
 
     els.floatingBarLabel = document.getElementById('floatingBarLabel');
     els.floatingBarPrice = document.getElementById('floatingBarPrice');
@@ -443,9 +444,114 @@
     });
 
     els.bookingForm.addEventListener('submit', handleBookingSubmit);
+    if (els.generatePdfBtn) {
+      els.generatePdfBtn.addEventListener('click', handleGeneratePdfOnly);
+    }
     els.bookingForm.addEventListener('input', updateFormProgress);
     els.bookingForm.addEventListener('change', updateFormProgress);
     updateFormProgress();
+  }
+
+  function validateAndBuildDraft() {
+    const { items, subtotal, discount, total, duration } = calculateTotals();
+    const name = els.clientName.value.trim();
+    const phone = els.clientPhone.value.trim();
+    const dateVal = els.bookingDate.value;
+    const timeVal = els.bookingTime.value;
+    const neighborhood = els.clientNeighborhood.value.trim();
+    const notes = els.clientNotes.value.trim();
+
+    if (items.length === 0) {
+      showFormError('Selecione pelo menos um serviço no menu acima antes de continuar.');
+      return null;
+    }
+    if (!name || !dateVal || !timeVal || !neighborhood) {
+      showFormError('Preencha seu nome, dia (a partir de hoje), horário e bairro.');
+      if (!name) els.clientName.focus();
+      else if (!dateVal) els.bookingDate.focus();
+      else if (!timeVal) els.bookingTime.focus();
+      else els.clientNeighborhood.focus();
+      return null;
+    }
+    if (!els.bookingDate.validity.valid) {
+      showFormError('Escolha uma data válida a partir de hoje.');
+      els.bookingDate.focus();
+      return null;
+    }
+
+    els.formAlert.hidden = true;
+    const protocolId = (state.lastBooking &&
+      state.lastBooking.clientName === name &&
+      state.lastBooking.date === dateVal &&
+      state.lastBooking.time === timeVal &&
+      state.lastBooking.total === total)
+      ? state.lastBooking.id
+      : `SAC-${Date.now().toString(36).toUpperCase()}`;
+
+    const bookingData = {
+      id: protocolId,
+      createdAt: new Date().toISOString(),
+      clientName: name,
+      clientPhone: phone,
+      neighborhood,
+      date: dateVal,
+      time: timeVal,
+      notes,
+      services: items.map((s) => ({ id: s.id, name: s.name, price: Number(s.price), duration: Number(s.duration || 40) })),
+      duration,
+      subtotal,
+      discount,
+      coupon: state.appliedCoupon ? state.appliedCoupon.code : null,
+      total,
+      status: 'pendente'
+    };
+
+    const formattedDate = dateVal.split('-').reverse().join('/');
+    const servicesLines = items.map((s) => `• ${s.name} (${Store.formatCurrency(s.price)})`).join('\n');
+    const lines = [
+      '✨ *Novo Agendamento — Studio Ana Clara*',
+      `🔖 *Protocolo:* #${protocolId}`,
+      '',
+      `👤 *Cliente:* ${name}`,
+      phone ? `📱 *WhatsApp:* ${phone}` : null,
+      `📍 *Bairro:* ${neighborhood}`,
+      `📅 *Data:* ${formattedDate} às *${timeVal}*`,
+      '',
+      '💅 *Serviços escolhidos:*',
+      servicesLines,
+      '',
+      `⏱ *Duração estimada:* ${Store.formatDuration(duration)}`,
+      discount > 0 ? `🎟 *Cupom ${state.appliedCoupon.code}:* - ${Store.formatCurrency(discount)}` : null,
+      `💰 *Total estimado:* ${Store.formatCurrency(total)}`,
+      notes ? `\n📝 *Observações:* ${notes}` : null,
+      '',
+      'Aguardo confirmação do horário! 💕'
+    ].filter(Boolean);
+
+    return {
+      bookingData,
+      waUrl: Store.buildWhatsAppUrl(lines.join('\n'))
+    };
+  }
+
+  async function handleGeneratePdfOnly() {
+    const draft = validateAndBuildDraft();
+    if (!draft) return;
+
+    state.lastBooking = draft.bookingData;
+    state.lastWhatsAppUrl = draft.waUrl;
+
+    if (!window.StudioPDF || typeof window.StudioPDF.generateBookingReceiptPDF !== 'function') {
+      showToast('Biblioteca de PDF indisponível no momento. Verifique sua conexão.');
+      return;
+    }
+
+    try {
+      await window.StudioPDF.generateBookingReceiptPDF(draft.bookingData);
+      showToast(`Comprovante PDF (#${draft.bookingData.id}) gerado com sucesso!`);
+    } catch {
+      showToast('Não foi possível gerar o PDF agora. Tente novamente.');
+    }
   }
 
   function updateFormProgress() {
@@ -518,92 +624,21 @@
     document.body.style.overflow = '';
   }
 
-  async function handleBookingSubmit(e) {
+  function handleBookingSubmit(e) {
     e.preventDefault();
-    const { items, subtotal, discount, total, duration } = calculateTotals();
-    const name = els.clientName.value.trim();
-    const phone = els.clientPhone.value.trim();
-    const dateVal = els.bookingDate.value;
-    const timeVal = els.bookingTime.value;
-    const neighborhood = els.clientNeighborhood.value.trim();
-    const notes = els.clientNotes.value.trim();
+    const draft = validateAndBuildDraft();
+    if (!draft) return;
 
-    if (items.length === 0) {
-      showFormError('Selecione pelo menos um serviço no menu acima antes de enviar.');
-      return;
-    }
-    if (!name || !dateVal || !timeVal || !neighborhood) {
-      showFormError('Preencha seu nome, dia (a partir de hoje), horário e bairro.');
-      if (!name) els.clientName.focus();
-      else if (!dateVal) els.bookingDate.focus();
-      else if (!timeVal) els.bookingTime.focus();
-      else els.clientNeighborhood.focus();
-      return;
-    }
-    if (!els.bookingDate.validity.valid) {
-      showFormError('Escolha uma data válida a partir de hoje.');
-      els.bookingDate.focus();
-      return;
+    // Avoid duplicate entry if same protocol was already saved
+    const existing = Store.getBookings();
+    const alreadySaved = existing.some((b) => b.id === draft.bookingData.id);
+    if (!alreadySaved) {
+      Store.addBooking(draft.bookingData);
     }
 
-    els.formAlert.hidden = true;
-    const formattedDate = dateVal.split('-').reverse().join('/');
-    const servicesLines = items.map((s) => `• ${s.name} (${Store.formatCurrency(s.price)})`).join('\n');
-
-    const lines = [
-      '✨ *Novo Agendamento — Studio Ana Clara*',
-      '',
-      `👤 *Cliente:* ${name}`,
-      phone ? `📱 *WhatsApp:* ${phone}` : null,
-      `📍 *Bairro:* ${neighborhood}`,
-      `📅 *Data:* ${formattedDate} às *${timeVal}*`,
-      '',
-      '💅 *Serviços escolhidos:*',
-      servicesLines,
-      '',
-      `⏱ *Duração estimada:* ${Store.formatDuration(duration)}`,
-      discount > 0 ? `🎟 *Cupom ${state.appliedCoupon.code}:* - ${Store.formatCurrency(discount)}` : null,
-      `💰 *Total estimado:* ${Store.formatCurrency(total)}`,
-      notes ? `\n📝 *Observações:* ${notes}` : null,
-      '',
-      'Aguardo confirmação do horário! 💕'
-    ].filter(Boolean);
-
-    // Register booking in CEO Dashboard
-    const bookingRecord = Store.addBooking({
-      id: `SAC-${Date.now().toString(36).toUpperCase()}`,
-      createdAt: new Date().toISOString(),
-      clientName: name,
-      clientPhone: phone,
-      neighborhood,
-      date: dateVal,
-      time: timeVal,
-      notes,
-      services: items.map((s) => ({ id: s.id, name: s.name, price: Number(s.price), duration: Number(s.duration || 40) })),
-      duration,
-      subtotal,
-      discount,
-      coupon: state.appliedCoupon ? state.appliedCoupon.code : null,
-      total,
-      status: 'pendente'
-    });
-
-    const waUrl = Store.buildWhatsAppUrl(lines.join('\n'));
-    window.open(waUrl, '_blank', 'noopener');
-
-    // Generate & automatically download luxury PDF receipt
-    let pdfOk = false;
-    if (window.StudioPDF && typeof window.StudioPDF.generateBookingReceiptPDF === 'function') {
-      try {
-        await window.StudioPDF.generateBookingReceiptPDF(bookingRecord);
-        pdfOk = true;
-      } catch {
-        pdfOk = false;
-      }
-    }
-
-    showToast(pdfOk ? 'Comprovante PDF gerado e WhatsApp aberto!' : 'Pedido registrado! WhatsApp aberto.');
-    openSuccessModal(bookingRecord, waUrl, pdfOk);
+    window.open(draft.waUrl, '_blank', 'noopener');
+    showToast('Pedido registrado! Abrindo WhatsApp...');
+    openSuccessModal(draft.bookingData, draft.waUrl, false);
   }
 
   function showFormError(msg) {
