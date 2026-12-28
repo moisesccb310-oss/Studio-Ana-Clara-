@@ -2,682 +2,539 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Studio Ana Clara | Unhas e Cílios a Domicílio</title>
-  <meta name="description" content="Studio Ana Clara — Unhas e cílios com atendimento exclusivo a domicílio. Monte seu combo personalizado, veja o portfólio real e agende em segundos pelo WhatsApp.">
-  <meta name="theme-color" content="#7D2940">
-
-  <!-- Open Graph / Social -->
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Studio Ana Clara | Unhas e Cílios a Domicílio">
-  <meta property="og:description" content="Realçando sua beleza no conforto do seu lar. Veja serviços, combos especiais, fotos reais e agende pelo WhatsApp.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Studio Ana Clara | Unhas e Cílios</title>
+  <meta name="description" content="Unhas e cílios com atendimento a domicílio. Veja preços, fotos e agende pelo WhatsApp.">
+  <meta name="theme-color" content="#f9e4e8">
+  <meta property="og:title" content="Studio Ana Clara | Unhas e Cílios">
+  <meta property="og:description" content="Atendimento a domicílio. Agende pelo WhatsApp.">
   <meta property="og:image" content="./assets/images/logo.jpg">
-
-  <!-- PWA & Icons -->
-  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/jpeg" href="./assets/images/logo.jpg">
-  <link rel="apple-touch-icon" href="./assets/images/logo.jpg">
-
-  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Styles -->
-  <link rel="stylesheet" href="./css/styles.css">
-
-  <!-- Structured Data (SEO LocalBusiness / BeautySalon) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BeautySalon",
-    "name": "Studio Ana Clara | Unhas e Cílios",
-    "description": "Atendimento exclusivo de manicure, pedicure e cílios tufinho a domicílio.",
-    "telephone": "+55-11-97503-1898",
-    "priceRange": "R$ 15 - R$ 75",
-    "image": "./assets/images/logo.jpg",
-    "sameAs": [
-      "https://www.instagram.com/studioda.anaclara/"
-    ],
-    "areaServed": {
-      "@type": "City",
-      "name": "São Paulo"
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-top: #fdf4f6;
+      --bg-mid: #f9e4e9;
+      --bg-bot: #fdf6f8;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --card-border: rgba(154, 58, 86, 0.13);
+      --input-bg: #fffafb;
+      --ink: #471c28;
+      --ink-muted: #7b4e5a;
+      --accent: #8f2d49;
+      --accent-2: #b95772;
+      --accent-soft: rgba(143, 45, 73, 0.08);
+      --rose-ring: linear-gradient(135deg, #e7b7ab 0%, #b85670 50%, #e7b7ab 100%);
+      --btn-grad: linear-gradient(135deg, #b54e6a 0%, #8b2b47 100%);
+      --shadow-card: 0 10px 30px rgba(105, 32, 53, 0.07);
+      --shadow-soft: 0 6px 18px rgba(105, 32, 53, 0.10);
+      --shadow-btn: 0 10px 24px rgba(139, 43, 71, 0.28);
+      --radius-card: 26px;
+      --radius-photo: 20px;
+      --radius-input: 14px;
     }
-  }
-  </script>
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg-top: #220e15;
+        --bg-mid: #2b131c;
+        --bg-bot: #1e0c12;
+        --card: rgba(54, 24, 35, 0.88);
+        --card-solid: #361823;
+        --card-border: rgba(243, 169, 187, 0.16);
+        --input-bg: rgba(34, 14, 21, 0.85);
+        --ink: #fce9ee;
+        --ink-muted: #d7b1bc;
+        --accent: #f2a4b8;
+        --accent-2: #d6768f;
+        --accent-soft: rgba(242, 164, 184, 0.14);
+        --btn-grad: linear-gradient(135deg, #c25775 0%, #96304c 100%);
+        --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.34);
+        --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.30);
+        --shadow-btn: 0 10px 26px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(circle at 50% -60px, rgba(215, 148, 142, 0.28), transparent 420px),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 32px 20px 116px;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* Cabeçalho / Logo */
+    .hero {
+      padding: 8px 0 12px;
+      animation: fadeUp 0.55s ease both;
+    }
+
+    .logo-wrap {
+      width: 204px;
+      height: 204px;
+      margin: 0 auto 20px;
+      padding: 5px;
+      border-radius: 50%;
+      background: var(--rose-ring);
+      box-shadow: 0 14px 34px rgba(139, 43, 71, 0.18);
+    }
+
+    .logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    h1, h2 {
+      font-family: 'Great Vibes', cursive;
+      color: var(--accent);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    h1 {
+      font-size: clamp(2.85rem, 9vw, 3.45rem);
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 340px;
+      color: var(--ink-muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    section {
+      margin-top: 38px;
+    }
+
+    h2 {
+      font-size: clamp(2.25rem, 7vw, 2.65rem);
+      margin: 0 0 14px;
+    }
+
+    /* Cards de listas */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    ul.price-list,
+    ul.info-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px 20px;
+      text-align: left;
+    }
+
+    ul.price-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 0;
+      border-bottom: 1px dashed var(--card-border);
+    }
+
+    ul.price-list li:last-child,
+    ul.info-list li:last-child {
+      border-bottom: 0;
+    }
+
+    ul.price-list span {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .price-tag {
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    ul.info-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--card-border);
+      font-weight: 500;
+    }
+
+    .dot-icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* Galeria de fotos */
+    .gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo-card {
+      margin: 0;
+      overflow: hidden;
+      border-radius: var(--radius-photo);
+      background: var(--card-solid);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .photo-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .photo-card.wide img {
+      aspect-ratio: 4 / 3;
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.03);
+    }
+
+    /* Formulário */
+    .form {
+      padding: 22px 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      margin-top: 6px;
+      padding: 13px 14px;
+      border-radius: var(--radius-input);
+      border: 1.5px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 400;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    #aviso {
+      margin: 10px 0 0;
+      min-height: 1.2em;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    /* Botões */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--btn-grad);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      padding: 15px 20px;
+      border-radius: 999px;
+      margin: 14px 0 0;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* Contato */
+    .contact-card {
+      padding: 22px 20px;
+    }
+
+    .contact-card .btn {
+      margin-top: 0;
+    }
+
+    .contact-links {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .contact-links p {
+      margin: 0;
+    }
+
+    .contact-links a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .contact-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Botão fixo inferior */
+    .floating-cta {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 20;
+      box-shadow: 0 12px 30px rgba(85, 20, 40, 0.34);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
-
-  <!-- Header Glassmorphism -->
-  <header class="site-header" id="topo">
-    <div class="container header-inner">
-      <a href="#topo" class="brand" aria-label="Studio Ana Clara — Início">
-        <img src="./assets/images/logo.jpg" alt="Logo Studio Ana Clara" class="brand-avatar" width="44" height="44">
-        <div class="brand-text">
-          <span class="brand-name">Studio Ana Clara</span>
-          <span class="brand-sub">Nails • Lashes</span>
-        </div>
-      </a>
-
-      <nav class="main-nav" aria-label="Navegação principal">
-        <a href="#servicos">Serviços</a>
-        <a href="#galeria">Portfólio</a>
-        <a href="#diferenciais">Diferenciais</a>
-        <a href="#como-funciona">Como Funciona</a>
-        <a href="#faq">Dúvidas</a>
-      </nav>
-
-      <div class="header-actions">
-        <button type="button" class="icon-btn" id="themeToggle" aria-label="Alternar tema claro e escuro" title="Alternar tema">
-          <span class="theme-icon" aria-hidden="true">🌙</span>
-        </button>
-
-        <button type="button" class="icon-btn ceo-trigger" id="openAdminBtn" aria-label="Abrir Painel CEO" title="Painel CEO (Gestão)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-          </svg>
-        </button>
-
-        <a href="#agendar" class="btn btn-primary btn-sm header-cta" id="headerBagBtn">
-          <span>Agendar</span>
-          <span class="bag-badge" id="headerBagCount" hidden>0</span>
-        </a>
-
-        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
+  <main>
+    <header class="hero">
+      <div class="logo-wrap">
+        <img class="logo" src="./assets/images/logo.jpg" alt="Logo Studio Ana Clara" width="204" height="204">
       </div>
-    </div>
+      <h1>Realçando sua beleza</h1>
+      <p class="subtitle">Unhas e cílios, com atendimento a domicílio.</p>
+    </header>
 
-    <!-- Mobile Navigation Drawer -->
-    <div class="mobile-nav" id="mobileNav" hidden>
-      <a href="#servicos" class="mobile-nav-link">Serviços &amp; Preços</a>
-      <a href="#galeria" class="mobile-nav-link">Portfólio Real</a>
-      <a href="#diferenciais" class="mobile-nav-link">Por que me escolher</a>
-      <a href="#como-funciona" class="mobile-nav-link">Como Funciona</a>
-      <a href="#faq" class="mobile-nav-link">Perguntas Frequentes</a>
-      <a href="#agendar" class="mobile-nav-link highlight">Montar Meu Agendamento</a>
-      <button type="button" class="mobile-nav-link ceo-link" id="openAdminMobileBtn">Painel CEO (Área da Gestora)</button>
-    </div>
-  </header>
+    <section aria-labelledby="sec-unhas">
+      <h2 id="sec-unhas">Unhas</h2>
+      <ul class="card price-list">
+        <li><span>Mão completa (cutícula + esmaltação)</span><b class="price-tag">R$ 25</b></li>
+        <li><span>Pé completo (cutícula + esmaltação)</span><b class="price-tag">R$ 25</b></li>
+        <li><span>Pé + mão</span><b class="price-tag">R$ 45</b></li>
+        <li><span>Só esmaltação (mãos)</span><b class="price-tag">R$ 15</b></li>
+        <li><span>Só esmaltação (pés)</span><b class="price-tag">R$ 15</b></li>
+      </ul>
+    </section>
 
-  <main id="conteudo">
-    <!-- Hero Editorial -->
-    <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-glow hero-glow-secondary" aria-hidden="true"></div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow-pill">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            Atendimento exclusivo a domicílio • São Paulo
-          </div>
-          <p class="hero-script">Realçando sua beleza</p>
-          <h1 class="hero-title">Unhas impecáveis e cílios marcantes no conforto da sua casa.</h1>
-          <p class="hero-desc">
-            Experiência de atelier particular sem precisar sair do seu lar. Materiais rigorosamente higienizados, acabamento delicado de longa duração e agendamento rápido pelo WhatsApp.
-          </p>
+    <section aria-labelledby="sec-cilios">
+      <h2 id="sec-cilios">Cílios</h2>
+      <ul class="card price-list">
+        <li><span>Cílios tufinho</span><b class="price-tag">R$ 30</b></li>
+      </ul>
+    </section>
 
-          <div class="hero-ctas">
-            <a href="#servicos" class="btn btn-primary btn-lg">
-              Montar Meu Pedido
-              <span aria-hidden="true">→</span>
-            </a>
-            <a href="#galeria" class="btn btn-outline btn-lg">
-              Ver Trabalhos Reais
-            </a>
-          </div>
-
-          <div class="trust-metrics" aria-label="Destaques do atendimento">
-            <div class="metric-item">
-              <strong>100%</strong>
-              <span>Higiene &amp; Esterilização</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-              <strong>A Domicílio</strong>
-              <span>Sem trânsito ou espera</span>
-            </div>
-            <div class="metric-divider" aria-hidden="true"></div>
-            <div class="metric-item">
-              <strong>A partir de R$ 15</strong>
-              <span>Combos com economia</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="visual-stage">
-            <div class="logo-medallion">
-              <img src="./assets/images/logo.jpg" alt="Studio Ana Clara — Nails e Lashes" width="280" height="280">
-            </div>
-            <figure class="floating-photo photo-top">
-              <img src="./assets/images/unha-1.jpg" alt="Unhas das mãos esmaltadas em azul claro" loading="eager">
-              <figcaption>Unhas • Acabamento perfeito</figcaption>
-            </figure>
-            <figure class="floating-photo photo-bottom">
-              <img src="./assets/images/cilios-3.jpg" alt="Olhar realçado com cílios tufinho" loading="eager">
-              <figcaption>Cílios Tufinho • Olhar marcante</figcaption>
-            </figure>
-            <div class="floating-badge">
-              <span class="stars" aria-label="Avaliação 5 estrelas">★★★★★</span>
-              <div>
-                <strong>Atendimento Personalizado</strong>
-                <small>Cuidado em cada detalhe</small>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section aria-labelledby="sec-trabalhos-unhas">
+      <h2 id="sec-trabalhos-unhas">Meus trabalhos em unhas</h2>
+      <div class="gallery">
+        <figure class="photo-card"><img src="./assets/images/unha-1.jpg" alt="Unhas das mãos em azul claro" loading="lazy"></figure>
+        <figure class="photo-card"><img src="./assets/images/unha-2.jpg" alt="Unhas dos pés em rosa claro" loading="lazy"></figure>
+        <figure class="photo-card"><img src="./assets/images/unha-3.jpg" alt="Pés com esmalte nude rosado" loading="lazy"></figure>
+        <figure class="photo-card"><img src="./assets/images/unha-4.jpg" alt="Unhas dos pés em azul" loading="lazy"></figure>
       </div>
     </section>
 
-    <!-- Catálogo de Serviços & Combos -->
-    <section class="section" id="servicos">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Menu de Beleza</span>
-          <h2 class="section-title">Serviços &amp; Combos Exclusivos</h2>
-          <p class="section-subtitle">
-            Selecione um ou mais serviços para montar seu pacote personalizado. O valor total e o tempo estimado são calculados automaticamente.
-          </p>
-        </div>
-
-        <div class="filter-bar" role="tablist" aria-label="Filtrar serviços por categoria" id="serviceFilters">
-          <button type="button" class="filter-pill is-active" data-filter="todos" role="tab" aria-selected="true">Todos</button>
-          <button type="button" class="filter-pill" data-filter="unhas" role="tab" aria-selected="false">Unhas</button>
-          <button type="button" class="filter-pill" data-filter="cilios" role="tab" aria-selected="false">Cílios</button>
-          <button type="button" class="filter-pill" data-filter="combos" role="tab" aria-selected="false">Combos VIP</button>
-        </div>
-
-        <!-- Smart Upsell Banner (rendered dynamically when relevant) -->
-        <div id="smartTipContainer" class="smart-tip-slot" aria-live="polite"></div>
-
-        <!-- Services Grid (populated dynamically from JS) -->
-        <div class="services-grid" id="servicesGrid"></div>
+    <section aria-labelledby="sec-trabalhos-cilios">
+      <h2 id="sec-trabalhos-cilios">Meus trabalhos em cílios</h2>
+      <div class="gallery">
+        <figure class="photo-card"><img src="./assets/images/cilios-1.jpg" alt="Cílios tufinho de perto" loading="lazy"></figure>
+        <figure class="photo-card"><img src="./assets/images/cilios-2.jpg" alt="Cílios aplicados" loading="lazy"></figure>
+        <figure class="photo-card wide"><img src="./assets/images/cilios-3.jpg" alt="Olhar com cílios tufinho" loading="lazy"></figure>
       </div>
     </section>
 
-    <!-- Portfólio / Galeria Real -->
-    <section class="section section-tinted" id="galeria">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Resultados Reais</span>
-          <h2 class="section-title">Portfólio Studio Ana Clara</h2>
-          <p class="section-subtitle">
-            Cada foto abaixo é um trabalho real realizado com dedicação. Toque em qualquer imagem para ampliar e agendar o mesmo estilo.
-          </p>
-        </div>
+    <section aria-labelledby="sec-escolher">
+      <h2 id="sec-escolher">Por que me escolher</h2>
+      <ul class="card info-list">
+        <li><span class="dot-icon" aria-hidden="true">✓</span><span>Atendimento com higiene e segurança</span></li>
+        <li><span class="dot-icon" aria-hidden="true">✓</span><span>Beleza e autoestima em cada detalhe</span></li>
+        <li><span class="dot-icon" aria-hidden="true">✓</span><span>Atendimento a domicílio</span></li>
+      </ul>
+    </section>
 
-        <div class="filter-bar" role="tablist" aria-label="Filtrar galeria" id="galleryFilters">
-          <button type="button" class="filter-pill is-active" data-gallery="todos" role="tab" aria-selected="true">Todos os trabalhos</button>
-          <button type="button" class="filter-pill" data-gallery="unhas" role="tab" aria-selected="false">Unhas</button>
-          <button type="button" class="filter-pill" data-gallery="cilios" role="tab" aria-selected="false">Cílios</button>
-        </div>
-
-        <div class="gallery-grid" id="galleryGrid"></div>
+    <section aria-labelledby="sec-pedido">
+      <h2 id="sec-pedido">Monte seu pedido</h2>
+      <div class="card form" id="pedido">
+        <label>Seu nome
+          <input id="n" type="text" placeholder="Como posso te chamar?" autocomplete="name">
+        </label>
+        <label>Serviço
+          <select id="s">
+            <option>Mão completa - R$ 25</option>
+            <option>Pé completo - R$ 25</option>
+            <option>Pé + mão - R$ 45</option>
+            <option>Só esmaltação (mãos) - R$ 15</option>
+            <option>Só esmaltação (pés) - R$ 15</option>
+            <option>Cílios tufinho - R$ 30</option>
+          </select>
+        </label>
+        <label>Dia
+          <input id="d" type="date">
+        </label>
+        <label>Horário
+          <input id="h" type="time">
+        </label>
+        <label>Seu bairro
+          <input id="r" type="text" placeholder="Ex: Vila Mariana, Centro...">
+        </label>
+        <a class="btn" id="env" aria-describedby="aviso" href="https://wa.me/5511975031898" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+        <p id="aviso" role="alert"></p>
       </div>
     </section>
 
-    <!-- Diferenciais / Padrão Atelier -->
-    <section class="section" id="diferenciais">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Padrão de Excelência</span>
-          <h2 class="section-title">Por que escolher o Studio Ana Clara</h2>
-          <p class="section-subtitle">
-            Cuidado técnico, biossegurança e praticidade pensados para elevar sua autoestima sem estresse.
-          </p>
-        </div>
-
-        <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">✨</div>
-            <h3>Higiene &amp; Segurança</h3>
-            <p>Protocolo rigoroso de higienização dos instrumentos e uso de materiais selecionados para sua total tranquilidade.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">🏡</div>
-            <h3>Conforto a Domicílio</h3>
-            <p>Você economiza tempo, evita trânsito e recebe um atendimento cuidadoso no ambiente onde se sente mais à vontade.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">💅</div>
-            <h3>Beleza em Cada Detalhe</h3>
-            <p>Cutilagem delicada, esmaltação uniforme e aplicação de cílios tufinho respeitando o formato natural do seu olhar.</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">💛</div>
-            <h3>Preço Justo &amp; Combos</h3>
-            <p>Valores transparentes, combos com desconto real e confirmação ágil diretamente pelo WhatsApp.</p>
-          </article>
-        </div>
-      </div>
+    <section aria-labelledby="sec-funciona">
+      <h2 id="sec-funciona">Como funciona</h2>
+      <ul class="card info-list">
+        <li><span class="dot-icon" aria-hidden="true">1</span><span>Preencha o pedido e envie pelo WhatsApp.</span></li>
+        <li><span class="dot-icon" aria-hidden="true">2</span><span>Espere a confirmação do dia e horário.</span></li>
+        <li><span class="dot-icon" aria-hidden="true">3</span><span>Receba o atendimento na sua casa.</span></li>
+      </ul>
     </section>
 
-    <!-- Como Funciona + Depoimentos -->
-    <section class="section section-tinted" id="como-funciona">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Simples &amp; Rápido</span>
-          <h2 class="section-title">Como funciona o agendamento</h2>
-        </div>
-
-        <ol class="steps-grid">
-          <li class="step-card">
-            <span class="step-num">01</span>
-            <h3>Monte seu pacote</h3>
-            <p>Escolha seus serviços de unhas e/ou cílios, selecione a data e o horário desejados aqui na plataforma.</p>
-          </li>
-          <li class="step-card">
-            <span class="step-num">02</span>
-            <h3>Confirme no WhatsApp</h3>
-            <p>Seu pedido chega prontinho no WhatsApp da Ana Clara. Aguarde a confirmação rápida do horário.</p>
-          </li>
-          <li class="step-card">
-            <span class="step-num">03</span>
-            <h3>Aproveite em casa</h3>
-            <p>Relaxe e receba o atendimento completo a domicílio, com todo o material levado até você.</p>
-          </li>
-        </ol>
-
-        <div class="testimonials-wrap">
-          <div class="section-header compact">
-            <span class="section-kicker">Experiência das Clientes</span>
-            <h3 class="section-title-sm">Quem faz, recomenda</h3>
-          </div>
-          <div class="testimonials-grid" id="testimonialsGrid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Agendador Inteligente (Checkout WhatsApp) -->
-    <section class="section" id="agendar">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Agendamento Online</span>
-          <h2 class="section-title">Finalize seu pedido em segundos</h2>
-          <p class="section-subtitle">
-            Revise os serviços selecionados, informe dia, horário e bairro. Ao enviar, seu pedido já abre formatado no WhatsApp.
-          </p>
-        </div>
-
-        <div class="booking-layout">
-          <!-- Resumo do Pedido (Carrinho) -->
-          <aside class="booking-summary-card" aria-label="Resumo do seu pedido">
-            <div class="card-head">
-              <h3>Seu Pacote</h3>
-              <button type="button" class="text-btn" id="clearCartBtn" hidden>Limpar</button>
-            </div>
-
-            <div id="cartItemsList" class="cart-items"></div>
-
-            <!-- Cupom de desconto -->
-            <div class="coupon-box">
-              <label for="couponInput" class="sr-only">Cupom promocional</label>
-              <input type="text" id="couponInput" placeholder="Tem cupom? Ex: BEMVINDA10" autocomplete="off">
-              <button type="button" class="btn btn-outline btn-sm" id="applyCouponBtn">Aplicar</button>
-            </div>
-            <p id="couponFeedback" class="field-hint" aria-live="polite"></p>
-
-            <div class="summary-totals">
-              <div class="summary-row">
-                <span>Duração estimada</span>
-                <strong id="summaryDuration">0 min</strong>
-              </div>
-              <div class="summary-row" id="discountRow" hidden>
-                <span>Desconto (<span id="discountCodeLabel"></span>)</span>
-                <strong class="text-success" id="summaryDiscount">- R$ 0,00</strong>
-              </div>
-              <div class="summary-row total-row">
-                <span>Total estimado</span>
-                <strong id="summaryTotal">R$ 0,00</strong>
-              </div>
-            </div>
-
-            <div id="upsellBox" class="upsell-box" hidden></div>
-
-            <div class="payment-note">
-              <span>💳</span>
-              <small>Pagamento realizado somente após o atendimento (Pix, dinheiro ou cartão).</small>
-            </div>
-          </aside>
-
-          <!-- Formulário de Dados -->
-          <form class="booking-form-card" id="bookingForm" novalidate>
-            <div class="form-progress-wrap">
-              <div class="form-progress-head">
-                <span id="formProgressLabel">Progresso do agendamento</span>
-                <strong id="formProgressPercent">0%</strong>
-              </div>
-              <div class="form-progress-track">
-                <div class="form-progress-fill" id="formProgressFill" style="width:0%"></div>
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="field">
-                <label for="clientName">Seu nome completo *</label>
-                <input type="text" id="clientName" name="clientName" placeholder="Ex: Maria Silva" autocomplete="name" required>
-              </div>
-              <div class="field">
-                <label for="clientPhone">Seu WhatsApp (opcional)</label>
-                <input type="tel" id="clientPhone" name="clientPhone" placeholder="(11) 99999-9999" autocomplete="tel">
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="bookingDate">Dia desejado *</label>
-              <div class="quick-chips" id="quickDateChips" aria-label="Atalhos de data">
-                <button type="button" class="chip" data-date-offset="0">Hoje</button>
-                <button type="button" class="chip" data-date-offset="1">Amanhã</button>
-                <button type="button" class="chip" data-date-weekend="true">Próx. Sábado</button>
-              </div>
-              <input type="date" id="bookingDate" name="bookingDate" required>
-            </div>
-
-            <div class="field">
-              <label for="bookingTime">Horário de preferência *</label>
-              <div class="quick-chips time-chips" id="quickTimeChips" aria-label="Sugestões de horário">
-                <button type="button" class="chip" data-time="09:00">09:00</button>
-                <button type="button" class="chip" data-time="10:30">10:30</button>
-                <button type="button" class="chip" data-time="13:00">13:00</button>
-                <button type="button" class="chip" data-time="14:30">14:30</button>
-                <button type="button" class="chip" data-time="16:00">16:00</button>
-                <button type="button" class="chip" data-time="17:30">17:30</button>
-                <button type="button" class="chip" data-time="19:00">19:00</button>
-              </div>
-              <input type="time" id="bookingTime" name="bookingTime" required>
-            </div>
-
-            <div class="field">
-              <label for="clientNeighborhood">Seu bairro / região *</label>
-              <input type="text" id="clientNeighborhood" name="clientNeighborhood" placeholder="Ex: Vila Mariana, Mooca, Tatuapé..." required>
-            </div>
-
-            <div class="field">
-              <label for="clientNotes">Observações (opcional)</label>
-              <textarea id="clientNotes" name="clientNotes" rows="2" placeholder="Cor de esmalte preferida, ponto de referência ou dúvida..."></textarea>
-            </div>
-
-            <div id="formAlert" class="form-alert" role="alert" hidden></div>
-
-            <div class="form-actions-dual">
-              <button type="button" class="btn btn-outline btn-lg btn-pdf-action" id="generatePdfBtn">
-                <span aria-hidden="true">📄</span>
-                <span>Gerar Comprovante (PDF)</span>
-              </button>
-              <button type="submit" class="btn btn-primary btn-lg btn-shimmer" id="submitBookingBtn">
-                <span>Confirmar e Enviar no WhatsApp</span>
-              </button>
-            </div>
-
-            <p class="form-footnote">
-              Gere seu <strong>Comprovante de Pré-Agendamento em PDF</strong> e confirme diretamente pelo WhatsApp oficial <strong>(11) 97503-1898</strong>.
-            </p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section section-tinted" id="faq">
-      <div class="container container-narrow">
-        <div class="section-header">
-          <span class="section-kicker">Tire suas dúvidas</span>
-          <h2 class="section-title">Perguntas Frequentes</h2>
-        </div>
-
-        <div class="faq-list" id="faqList"></div>
-      </div>
-    </section>
-
-    <!-- Contato Direto -->
-    <section class="section contact-banner-section">
-      <div class="container">
-        <div class="contact-banner">
-          <div>
-            <p class="hero-script small">Fale comigo</p>
-            <h2>Prefere tirar uma dúvida rápida?</h2>
-            <p>Chame no WhatsApp ou acompanhe os trabalhos mais recentes no Instagram.</p>
-          </div>
-          <div class="contact-actions">
-            <a class="btn btn-primary btn-lg" href="https://wa.me/5511975031898?text=Oi%21%20Vim%20pelo%20site%20do%20Studio%20Ana%20Clara%20e%20quero%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">
-              Chamar no WhatsApp
-            </a>
-            <a class="btn btn-outline btn-lg" href="https://www.instagram.com/studioda.anaclara/" target="_blank" rel="noopener">
-              @studioda.anaclara
-            </a>
-          </div>
+    <section aria-labelledby="sec-contato">
+      <h2 id="sec-contato">Fale comigo</h2>
+      <div class="card contact-card">
+        <a class="btn" href="https://wa.me/5511975031898?text=Oi%21+Quero+agendar+um+hor%C3%A1rio" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+        <div class="contact-links">
+          <p>Telefone: <a href="tel:+5511975031898">(11) 97503-1898</a></p>
+          <p>Instagram: <a href="https://www.instagram.com/studioda.anaclara/" target="_blank" rel="noopener">@studioda.anaclara</a></p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <img src="./assets/images/logo.jpg" alt="Logo Studio Ana Clara" width="52" height="52">
-        <div>
-          <strong>Studio Ana Clara</strong>
-          <p>Unhas e cílios com atendimento exclusivo a domicílio.</p>
-        </div>
-      </div>
+  <a class="btn floating-cta" href="https://wa.me/5511975031898?text=Oi%21+Quero+agendar+um+hor%C3%A1rio" target="_blank" rel="noopener">Agendar horário</a>
 
-      <div class="footer-links">
-        <a href="tel:+5511975031898">Telefone: (11) 97503-1898</a>
-        <a href="https://www.instagram.com/studioda.anaclara/" target="_blank" rel="noopener">Instagram: @studioda.anaclara</a>
-        <button type="button" class="footer-ceo-btn" id="openAdminFooterBtn">Área da Gestora (Painel CEO)</button>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <small>© <span id="currentYear"></span> Studio Ana Clara. Todos os direitos reservados.</small>
-    </div>
-  </footer>
+  <script>
+    function up() {
+      var v = function (i) { return document.getElementById(i).value; };
+      var d = v('d').split('-').reverse().join('/');
+      var m = 'Oi! Quero agendar um horário.\nNome: ' + v('n') +
+              '\nServiço: ' + v('s') +
+              '\nDia: ' + d +
+              '\nHorário: ' + v('h') +
+              '\nBairro: ' + v('r');
+      document.getElementById('env').href = 'https://wa.me/5511975031898?text=' + encodeURIComponent(m);
+    }
 
-  <!-- Barra Flutuante Mobile Inteligente -->
-  <div class="floating-mobile-bar" id="floatingMobileBar">
-    <div class="floating-bar-info">
-      <span id="floatingBarLabel">Atendimento a domicílio</span>
-      <strong id="floatingBarPrice">Monte seu pacote</strong>
-    </div>
-    <a href="#agendar" class="btn btn-primary btn-sm" id="floatingBarBtn">Agendar horário</a>
-  </div>
+    var p = document.getElementById('pedido');
+    p.addEventListener('input', up);
+    p.addEventListener('change', up);
+    up();
 
-  <!-- Lightbox Modal -->
-  <div class="modal-backdrop" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="Visualizador de foto">
-    <div class="lightbox-dialog">
-      <button type="button" class="modal-close" id="lightboxClose" aria-label="Fechar visualização">✕</button>
-      <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Foto anterior">‹</button>
-      <figure class="lightbox-figure">
-        <img id="lightboxImg" src="" alt="">
-        <figcaption class="lightbox-caption">
-          <div>
-            <span class="badge-soft" id="lightboxCategory"></span>
-            <h3 id="lightboxTitle"></h3>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="lightboxBookBtn">Quero esse resultado</button>
-        </figcaption>
-      </figure>
-      <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Próxima foto">›</button>
-    </div>
-  </div>
+    var t = new Date();
+    t.setMinutes(t.getMinutes() - t.getTimezoneOffset());
+    document.getElementById('d').min = t.toISOString().slice(0, 10);
 
-  <!-- Painel CEO (Gestão Executiva Integrada) -->
-  <div class="modal-backdrop" id="adminModal" hidden role="dialog" aria-modal="true" aria-label="Painel CEO Studio Ana Clara">
-    <div class="admin-shell">
-      <div class="admin-topbar">
-        <div class="admin-title-group">
-          <img src="./assets/images/logo.jpg" alt="" width="34" height="34">
-          <div>
-            <strong>Painel CEO • Studio Ana Clara</strong>
-            <small>Gestão Executiva • <span id="cloudStatusBadge">Verificando nuvem...</span></small>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn" hidden>Sair</button>
-          <button type="button" class="modal-close static" id="closeAdminBtn" aria-label="Fechar Painel CEO">✕</button>
-        </div>
-      </div>
-
-      <!-- Tela de Login Admin (Supabase Auth) -->
-      <div class="admin-lock" id="adminLockScreen">
-        <div class="lock-card">
-          <span class="lock-icon" aria-hidden="true">🔐</span>
-          <h3>Acesso Administrativo</h3>
-          <p>Entre com seu e-mail e senha de gestora para acessar indicadores, agenda e catálogo na nuvem.</p>
-          <form id="adminLoginForm">
-            <label for="adminEmailInput" class="sr-only">E-mail administrativo</label>
-            <input type="email" id="adminEmailInput" placeholder="E-mail da gestora" autocomplete="username" required>
-            <label for="adminPasswordInput" class="sr-only">Senha</label>
-            <input type="password" id="adminPasswordInput" placeholder="Sua senha" autocomplete="current-password" required>
-            <button type="submit" class="btn btn-primary btn-block" id="adminLoginSubmitBtn">Entrar no Painel CEO</button>
-          </form>
-          <p class="pin-error" id="loginError" hidden>E-mail ou senha incorretos.</p>
-          <small class="pin-hint">Autenticação protegida por <strong>Supabase Auth</strong> + RLS.</small>
-        </div>
-      </div>
-
-      <!-- Área Logada do Painel CEO -->
-      <div class="admin-workspace" id="adminWorkspace" hidden>
-        <div class="admin-tabs" role="tablist">
-          <button type="button" class="admin-tab is-active" data-admin-tab="dashboard" role="tab" aria-selected="true">Dashboard</button>
-          <button type="button" class="admin-tab" data-admin-tab="bookings" role="tab" aria-selected="false">Agenda &amp; Pedidos</button>
-          <button type="button" class="admin-tab" data-admin-tab="catalog" role="tab" aria-selected="false">Catálogo &amp; Preços</button>
-          <button type="button" class="admin-tab" data-admin-tab="settings" role="tab" aria-selected="false">Cupons &amp; Backup</button>
-        </div>
-
-        <!-- Tab 1: Dashboard -->
-        <section class="admin-panel" id="tab-dashboard">
-          <div class="kpi-grid" id="adminKpiGrid"></div>
-          <div class="admin-card">
-            <h4>Serviços mais procurados</h4>
-            <div id="adminServiceChart" class="bar-chart"></div>
-          </div>
-        </section>
-
-        <!-- Tab 2: Agenda & Pedidos -->
-        <section class="admin-panel" id="tab-bookings" hidden>
-          <div class="admin-toolbar">
-            <div class="filter-bar compact" id="bookingStatusFilters">
-              <button type="button" class="filter-pill is-active" data-status="todos">Todos</button>
-              <button type="button" class="filter-pill" data-status="pendente">Pendentes</button>
-              <button type="button" class="filter-pill" data-status="confirmado">Confirmados</button>
-              <button type="button" class="filter-pill" data-status="concluido">Concluídos</button>
-              <button type="button" class="filter-pill" data-status="cancelado">Cancelados</button>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="exportCsvBtn">Exportar CSV</button>
-          </div>
-          <div id="adminBookingsList" class="bookings-list"></div>
-        </section>
-
-        <!-- Tab 3: Catálogo & Preços -->
-        <section class="admin-panel" id="tab-catalog" hidden>
-          <div class="admin-card">
-            <h4>Adicionar novo serviço ou combo</h4>
-            <form id="addServiceForm" class="inline-admin-form">
-              <input type="text" id="newSvcName" placeholder="Nome do serviço" required>
-              <select id="newSvcCategory">
-                <option value="unhas">Unhas</option>
-                <option value="cilios">Cílios</option>
-                <option value="combos">Combos VIP</option>
-              </select>
-              <input type="number" id="newSvcPrice" placeholder="Preço (R$)" min="1" step="1" required>
-              <input type="number" id="newSvcDuration" placeholder="Duração (min)" min="10" step="5" value="45" required>
-              <button type="submit" class="btn btn-primary btn-sm">+ Adicionar</button>
-            </form>
-          </div>
-
-          <div class="admin-card">
-            <h4>Serviços cadastrados (alterações refletem na hora no site)</h4>
-            <div id="adminCatalogList" class="catalog-admin-list"></div>
-          </div>
-        </section>
-
-        <!-- Tab 4: Cupons & Backup -->
-        <section class="admin-panel" id="tab-settings" hidden>
-          <div class="admin-card">
-            <h4>Cupons de Desconto</h4>
-            <form id="addCouponForm" class="inline-admin-form">
-              <input type="text" id="newCouponCode" placeholder="Código (ex: VIP15)" required>
-              <input type="number" id="newCouponPercent" placeholder="% desconto" min="1" max="50" required>
-              <button type="submit" class="btn btn-primary btn-sm">Criar cupom</button>
-            </form>
-            <div id="adminCouponsList" class="coupons-admin-list"></div>
-          </div>
-
-          <div class="admin-card">
-            <h4>Segurança &amp; Dados</h4>
-            <div class="settings-actions">
-              <form id="changePasswordForm" class="inline-admin-form">
-                <input type="password" id="newPasswordInput" minlength="8" placeholder="Nova senha (mín. 8 caracteres)" autocomplete="new-password" required>
-                <button type="submit" class="btn btn-outline btn-sm">Alterar Senha</button>
-              </form>
-              <div class="backup-buttons">
-                <button type="button" class="btn btn-outline btn-sm" id="exportJsonBtn">Baixar Backup (JSON)</button>
-                <button type="button" class="btn btn-danger-outline btn-sm" id="resetDataBtn">Restaurar Padrões Locais</button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <!-- Back to Top Button (Desktop) -->
-  <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Voltar ao topo" title="Voltar ao topo" hidden>↑</button>
-
-  <!-- Modal de Confirmação & Comprovante PDF -->
-  <div class="modal-backdrop" id="bookingSuccessModal" hidden role="dialog" aria-modal="true" aria-label="Pré-agendamento confirmado">
-    <div class="success-dialog">
-      <button type="button" class="modal-close static success-close" id="closeSuccessModalBtn" aria-label="Fechar">✕</button>
-      <div class="success-check-wrap" aria-hidden="true">
-        <div class="success-ring"></div>
-        <svg class="success-check" viewBox="0 0 52 52">
-          <path d="M14 27 l8 8 l16 -18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <span class="badge-soft badge-save" id="successPdfBadge">✓ Comprovante PDF gerado automaticamente</span>
-      <h3 class="success-title">Pré-Agendamento Pronto!</h3>
-      <p class="success-subtitle">
-        Protocolo <strong id="successProtocol">#SAC-0000</strong> registrado com sucesso.
-      </p>
-
-      <div class="success-summary" id="successSummaryBox"></div>
-
-      <div class="success-actions">
-        <a href="#" target="_blank" rel="noopener" class="btn btn-primary btn-lg btn-block btn-shimmer" id="successWhatsAppBtn">
-          Abrir WhatsApp com Pedido Pronto
-        </a>
-        <button type="button" class="btn btn-outline btn-block" id="redownloadPdfBtn">
-          📄 Baixar Comprovante em PDF Novamente
-        </button>
-      </div>
-      <small class="success-note">Guarde o comprovante em PDF. O pagamento é realizado somente após o atendimento.</small>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./js/data.js"></script>
-  <script src="./js/supabase-client.js"></script>
-  <script src="./js/pdf-receipt.js"></script>
-  <script src="./js/app.js"></script>
-  <script src="./js/admin.js"></script>
+    document.getElementById('env').addEventListener('click', function (e) {
+      var f = ['n', 'd', 'h', 'r'].filter(function (i) {
+        var x = document.getElementById(i);
+        return !x.value.trim() || !x.validity.valid;
+      });
+      document.getElementById('aviso').textContent = f.length
+        ? 'Preencha nome, dia (a partir de hoje), horário e bairro.'
+        : '';
+      if (f.length) {
+        e.preventDefault();
+        document.getElementById(f[0]).focus();
+      }
+    });
+  </script>
 </body>
 </html>
